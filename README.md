@@ -1,16 +1,15 @@
 # screenpilot
 
-> **Semantic desktop automation for vision LLMs**, with a beautiful
-> takeover overlay that shows the user where the AI is clicking and lets
-> them press **Esc to take back control** at any time.
+> **面向视觉大模型的语义化桌面自动化工具**，附带精美的接管叠加层，
+> 让用户**实时看到 AI 在点哪里**，随时可按 **Esc 收回控制权**。
 
 ```bash
 npm install -g @n0ts123/screenpilot
 ```
 
-## Drop into your MCP-aware AI (one config line)
+## MCP 配置（一行接入，推荐）
 
-For Claude Desktop / Claude Code / Cursor / Continue, add:
+在 Claude Desktop / Claude Code / Cursor / Continue 中添加：
 
 ```jsonc
 {
@@ -23,123 +22,112 @@ For Claude Desktop / Claude Code / Cursor / Continue, add:
 }
 ```
 
-Or with Claude Code CLI:
+或用 Claude Code CLI：
 
 ```bash
 claude mcp add screenpilot --scope user --transport stdio -- npx -y @n0ts123/screenpilot screenpilot-mcp
 ```
 
-The AI gets `snap` / `windows` / `focus` / `tap` / `write` / `hotkey` /
+AI 即刻获得 `snap` / `windows` / `focus` / `tap` / `write` / `hotkey` /
 `wheel` / `drag` / `findOnScreen` / `startOverlay` / `stopOverlay` /
-`overlayEvent` / `where` as native tool calls. See [`skills/SKILL.md`](./skills/SKILL.md)
-for the full per-tool contract.
+`overlayEvent` / `where` 等原生工具调用。详见 [`skills/SKILL.md`](./skills/SKILL.md)。
 
 ![hero](docs/hero.png)
-<!-- The hero image is what you would publish — for now run
-     `node demos/visual-only.js` to see the actual overlay live. -->
 
 ---
 
-## 🤖 Copy-paste this to your AI assistant to set it up for you
+## 🤖 把这整段复制给你的 AI 助手
 
-> **For Claude Code / Cursor / Codex / any agentic coding tool.** Paste
-> this block as your first message after cloning the repo — the AI will
-> install, build, and verify everything on its own.
+> **适用于 Claude Code / Cursor / Codex 等 AI 编程工具。** 克隆本仓库后
+> 直接粘贴这段，AI 会自动安装、编译、验证。
 
 ````markdown
-Please set up the `screenpilot` desktop-automation toolkit on this Windows
-machine. Follow these steps exactly:
+请在一台 Windows 设备上配置 `screenpilot` 桌面自动化工具包。按以下步骤执行：
 
-1. **Check the environment** — Node 18+, Rust, MSVC C++ Build Tools,
-   WebView2 Runtime. If anything is missing, point me to the install link
-   instead of pushing past it.
+1. **检查环境** — Node 18+、Rust、MSVC C++ Build Tools、WebView2 Runtime。
+   缺什么就告诉我安装链接，不要跳过。
 
    ```bash
    node scripts/check-toolchain.js
    ```
 
-2. **Install Node dependencies.**
+2. **安装 Node 依赖。**
 
    ```bash
    npm install
    ```
 
-3. **Build the overlay binary** (Tauri/Rust → produces a ~3 MB
-   `screenpilot-overlay.exe`). The first build downloads ~400 crates,
-   so expect 3–5 minutes. Use PowerShell, NOT Git Bash, to avoid the
-   GNU `link.exe` clash on PATH.
+3. **编译 overlay 二进制**（Tauri/Rust → 约 3 MB 的 `screenpilot-overlay.exe`）。
+   首次编译需要下载约 400 个 crate，预计 3–5 分钟。请用 PowerShell，**不能用 Git Bash**，
+   否则 PATH 里的 GNU `link.exe` 会和 MSVC 冲突导致链接失败。
 
    ```bash
    npm run build:overlay
    ```
 
-4. **Verify everything works** by running the visual-only demo
-   (touches nothing on the desktop — only animates the overlay).
+4. **验证是否正常** — 运行纯视觉演示（不触碰桌面，只展示 overlay 动画）。
 
    ```bash
    node demos/visual-only.js
    ```
 
-   I should see, on every monitor:
-   - a soft cyan glow breathing around the screen edge
-   - a glowing virtual cursor flying through the four corners and centre
-   - click ripples / drag trails
-   - a stream of cards at bottom-centre describing each action
-   - a top-centre pill that says "screenpilot · 演示中  · 按 Esc 收回控制"
+   你应该能看到，每台显示器上：
+   - 屏幕边缘有柔和的青色呼吸光晕
+   - 一个发光的虚拟光标飞过屏幕四角和中心
+   - 点击波纹 / 拖拽轨迹
+   - 底部中央不断弹出操作卡片流
+   - 顶部中央有状态药丸："screenpilot · 演示中 · 按 Esc 收回控制"
 
-5. **Reply with a one-sentence summary** of how it went, and the path
-   to the built binary (`bin/win32-x64/screenpilot-overlay.exe`).
+5. **回复一句话**，说明结果，并提供二进制文件的路径
+   （`bin/win32-x64/screenpilot-overlay.exe`）。
 
-If any step fails, STOP and tell me the exact error. Don't paper over it.
+如果任一步骤失败，**停下来**告诉我具体错误，不要敷衍。
 ````
 
 ---
 
-## What it is
+## 它是什么
 
-`screenpilot` lets a vision LLM (Claude, GPT-4V, Gemini, Qwen-VL…)
-drive a real Windows desktop, with two big wins over screenshot-only
-alternatives:
+`screenpilot` 让视觉大语言模型（Claude、GPT-4V、Gemini、Qwen-VL…）真正操控
+Windows 桌面。相比纯截图方案有两大优势：
 
-| Win | How |
+| 优势 | 实现方式 |
 |---|---|
-| **Cheaper** | Instead of "screenshot → model picks (x,y) → click" every step, you can ask `screenpilot` "where is the *Sign in* button?" and get exact desktop coords back from Windows UI Automation in <50 ms — no image tokens needed. |
-| **Less scary for users** | When AI takes over the desktop, the user sees a softly breathing glow around every screen, a virtual cursor that mirrors the AI's moves, a feed of action cards ("点击 (420, 180)" / "输入 \"hello\"" / "快捷键 ctrl+s") at bottom-centre, and a clear "press Esc to take back control" affordance at top. |
+| **更便宜** | 无需每步都"截图 → 模型猜坐标 → 点击"；用 `findOnScreen("登录")` 直接通过 Windows UI Automation 在 50 ms 内拿到精确桌面坐标 — 零图片 token。 |
+| **让用户更放心** | AI 接管桌面时，每块屏幕边缘有柔和呼吸光晕，虚拟光标镜像 AI 的操作轨迹，底部中央实时推送操作卡片流（"点击 (420, 180)" / "输入 \"hello\"" / "快捷键 ctrl+s"），顶部始终有"按 Esc 收回控制"的提示。 |
 
-When the UI tree comes up empty (DirectUI apps, custom-drawn canvases),
-the screenshot+vision path is still right there.
+当 UI 树查不到元素时（DirectUI 应用、自定义绘制画布），截图+视觉方案随时可用。
 
-## The three targeting strategies
+## 三大目标定位策略
 
-| Strategy | When to use | Cost |
+| 策略 | 适用场景 | 成本 |
 |---|---|---|
-| **Visible text** — `sp.tapByText("Sign in")` | Mainstream apps with accessible UI (Office, Edge, native Win32) | Zero image tokens |
-| **UI tree** — `sp.findOnScreen("Save")` | Same, but you want all matches with bounds | Zero image tokens |
-| **Vision + coords** — `sp.tap({x, y, viewport})` | DirectUI / Canvas / WeChat-style opaque apps | Image tokens |
+| **可见文本** — `tapByText("登录")` | 有无障碍树的主流应用（Office、Edge、原生 Win32） | 零图片 token |
+| **UI 树** — `findOnScreen("保存")` | 同上，但需要所有匹配元素及其坐标 | 零图片 token |
+| **视觉+坐标** — `tap({x, y, viewport})` | DirectUI / Canvas / 微信类不透明应用 | 消耗图片 token |
 
-You're free to mix in the same agent loop.
+三种策略可在同一轮中自由混搭。
 
-## The takeover overlay
+## 接管叠加层（Overlay）
 
-When you call `sp.startOverlay()`, every connected monitor gets:
+调用 `startOverlay()` 后，每台连接中的显示器上会出现：
 
-- A breathing **cyan glow** around its perimeter (DPI-aware, fits the screen edge perfectly)
-- A **status pill** at top centre: `● AI 接管中 · 按 Esc 收回控制`
-- A **virtual cursor** that mirrors every `tap/move/drag` you call
-- Click **ripples** colour-coded by button (cyan for left, orange for right, purple for double)
-- A **drag trail** of fading dots
-- A **bottom-centre card feed** describing each action — last 5 cards visible, oldest fades out
-- One-press **Esc → smooth fade-out → `aborted` event** sent back to your code
+- 围绕屏幕边缘的**青色呼吸光晕**（支持 DPI 感知，完美贴合边框）
+- 顶部中央**状态药丸**： `● AI 接管中 · 按 Esc 收回控制`
+- **虚拟光标**：从代码调用的每个 `tap/move/drag` 都会被镜像显示
+- 点击**波纹**：按按钮类型着色（青色=左键，橙色=右键，紫色=双击）
+- **拖拽轨迹**：渐变消失的路径点
+- **底部中央卡片流**：最近 5 条操作可见，最早的自然渐隐
+- **按 Esc → 平滑渐隐 → 向代码发送 `aborted` 事件**
 
-The overlay is **click-through** — the user can keep using their desktop
-normally while it's visible. The AI's mouse/keyboard injection sits
-underneath. The overlay only intercepts the Esc key.
+叠加层是**点击穿透的**——用户可以在它显示时正常操作桌面。AI 的鼠标/键盘注入在底层。
+叠加层只拦截 Esc 键。
 
 ```js
 import * as sp from 'screenpilot'
 
 await sp.withOverlay(async () => {
-  await sp.tapByText('Sign in')
+  await sp.tapByText('登录')
   await sp.write('alice@example.com')
   await sp.hotkey('tab')
   await sp.write('hunter2')
@@ -152,7 +140,7 @@ await sp.withOverlay(async () => {
 })
 ```
 
-## Minimal agent in 30 lines
+## 30 行实现最小智能体
 
 ```js
 import * as sp from 'screenpilot'
@@ -161,13 +149,13 @@ import Anthropic from '@anthropic-ai/sdk'
 const claude = new Anthropic()
 
 await sp.withOverlay(async () => {
-  // Try the cheap path first.
-  let matches = await sp.findOnScreen('Sign in')
+  // 先走低成本路径
+  let matches = await sp.findOnScreen('登录')
   if (matches.length === 1) {
     await sp.tap({ x: matches[0].center.x, y: matches[0].center.y })
     return
   }
-  // Fall back to vision.
+  // 降级到视觉方案
   const shot = await sp.snap({ path: './step.png' })
   const msg = await claude.messages.create({
     model: 'claude-opus-4-8',
@@ -178,7 +166,7 @@ await sp.withOverlay(async () => {
       { type: 'image', source: { type: 'base64',
         media_type: 'image/png',
         data: await readFile(shot.path, 'base64') } },
-      { type: 'text', text: 'Click Sign in.' },
+      { type: 'text', text: '点击登录按钮。' },
     ]}],
   })
   const action = msg.content.find(c => c.type === 'tool_use').input
@@ -187,37 +175,37 @@ await sp.withOverlay(async () => {
 }, { label: 'Claude · 自动登录中' })
 ```
 
-## CLI in one screen
+## CLI 速览
 
 ```bash
 screenpilot snap shot.png --json
 screenpilot snap --handle 67890 --json
-screenpilot snap --full --json                 # all monitors stitched
+screenpilot snap --full --json                 # 所有显示器拼接
 
-screenpilot tap --text "Save"                  # by visible label
+screenpilot tap --text "保存"                   # 按可见文本点击
 screenpilot tap --text "用户名" --role Edit
 screenpilot tap -x 400 -y 220 --viewport "vp1:..."
 
-screenpilot write "hello, 世界 🌍"             # Unicode (no IME needed)
+screenpilot write "hello, 世界 🌍"             # Unicode（无需输入法）
 screenpilot hotkey "ctrl+s"
 screenpilot wheel down --amount 5
 screenpilot drag 100,200 500,600
 
-screenpilot peek --windows                     # list windows
-screenpilot peek --tree --depth 6              # UIA tree
-screenpilot peek --text "Save"                 # find by text → coords
+screenpilot peek --windows                     # 列出窗口
+screenpilot peek --tree --depth 6              # UI 树
+screenpilot peek --text "保存"                  # 按文本查找 → 坐标
 
 screenpilot overlay on --label "Claude · 接管中"
-screenpilot overlay on --duration 8000         # auto-hide after 8 s
+screenpilot overlay on --duration 8000         # 8 秒后自动隐藏
 screenpilot overlay off
 
-screenpilot where                              # cursor + foreground
-screenpilot focus 79825004                     # bring window to front
+screenpilot where                              # 光标 + 前台窗口
+screenpilot focus 79825004                     # 把窗口提到前台
 ```
 
-`sp` is the short alias. Every command has `--help`.
+`sp` 是短别名。每个命令都有 `--help`。
 
-## Architecture
+## 架构
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -238,39 +226,34 @@ screenpilot focus 79825004                     # bring window to front
               └──────────────┘ └─────────────────┘ └──────────────┘
 ```
 
-`koffi` calls Win32 directly — no native compilation for the JS side.
-The Tauri overlay is one ~3 MB exe per platform, prebuilt and bundled
-into the npm package.
+`koffi` 直接调用 Win32 API——JS 侧无需原生编译。Tauri overlay 是一个约 3 MB 的可执行文件，
+预编译后随 npm 包发布。
 
-## How this differs from alternatives
+## 与同类工具对比
 
-| Project | Approach | Strength | Limitation |
+| 项目 | 方式 | 优势 | 局限 |
 |---|---|---|---|
-| `usecomputer` (npm) | Native Zig binary, screenshot-only | Single small executable | Vision tokens every step, no UI tree, no takeover overlay |
-| `pyautogui` | Python, screenshot + image-match | Mature, scriptable | No accessibility tree, no Unicode input, no overlay |
-| `robotjs` | Node native addon | Native speed | Needs `node-gyp`, no UI tree, no overlay |
-| **`screenpilot`** | Node + koffi + UIA tree + Tauri overlay | Three-tier targeting, beautiful user-facing overlay, multi-monitor + DPI aware, no compilation needed at install | Windows-only in 0.2.x |
+| `usecomputer` (npm) | 原生 Zig 二进制，纯截图 | 单个小体积 exe | 每步消耗 vision token，没有 UI 树，没有接管叠加层 |
+| `pyautogui` | Python，截图+图像匹配 | 成熟，可脚本化 | 没有无障碍树，没有 Unicode 输入，没有叠加层 |
+| `robotjs` | Node 原生插件 | 原生速度 | 需要 `node-gyp`，没有 UI 树，没有叠加层 |
+| **`screenpilot`** | Node + koffi + UIA 树 + Tauri 叠加层 | 三级目标定位策略，精美的用户界面叠加层，多显示器+DPI 感知，安装无需编译 | 目前仅 Windows (v0.2.x) |
 
-## What's intentionally not here yet
+## 计划中但尚未实现
 
-- **macOS / Linux backends** — design is platform-agnostic but Windows
-  ships first in 0.2.x.
-- **OCR fallback** — planned for 0.3 (RapidOCR via ONNX Runtime), so
-  even DirectUI apps that hide their tree become text-clickable.
-- **MCP server mode** — planned for 0.3 so Claude Desktop / Cursor /
-  Continue can invoke it without writing any glue code.
-- **Recording & replay** — planned for 0.4; capture a session, replay
-  it deterministically to skip vision tokens entirely.
+- **macOS / Linux 后端** — 架构已考虑跨平台，但 Windows 优先发布 v0.2.x。
+- **OCR 降级** — 计划 v0.3（RapidOCR + ONNX Runtime），使隐藏 UI 树的应用也能按文本点击。
+- **MCP 服务器模式** — 计划 v0.3（**已实现！**）。
+- **录制回放** — 计划 v0.4；录制一次操作，确定性回放，彻底节省 vision token。
 
-## Demos
+## 演示
 
 ```bash
-node demos/visual-only.js      # pure overlay animation, touches nothing
-node demos/showcase.js         # full real-app automation with overlay
-node demos/aim-hold.js         # holds cursor + overlay so you can screenshot
-node demos/notepad.js          # minimal: open notepad, type, snapshot
+node demos/visual-only.js      # 纯 overlay 动画，不碰桌面
+node demos/showcase.js         # 完整的真实应用自动化 + overlay
+node demos/aim-hold.js         # 保持光标 + overlay 不动，方便截图
+node demos/notepad.js          # 最小示例：打开记事本、打字、截图
 ```
 
-## License
+## 许可
 
 MIT
