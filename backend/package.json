@@ -1,0 +1,24 @@
+{
+  "name": "@screenpilot/backend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "screenpilot hub-backend: HTTP service + session state + FFI (Node sidecar spawned by hub.exe)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/",
+    "test:e2e": "node --test tests/e2e.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "koffi": "^2.10.0",
+    "sharp": "^0.33.5",
+    "zod": "^4.4.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": ["win32"],
+  "cpu": ["x64"]
+}

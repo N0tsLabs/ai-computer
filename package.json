@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "description": "Semantic desktop automation for vision LLMs — point by what you see, with a beautiful takeover overlay (glow, virtual cursor, action log).",
   "type": "module",
+  "workspaces": [
+    "backend",
+    "cli",
+    "hub"
+  ],
   "bin": {
     "screenpilot": "./src/cli/bin.js",
     "sp": "./src/cli/bin.js",

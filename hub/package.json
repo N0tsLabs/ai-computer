@@ -1,0 +1,13 @@
+{
+  "name": "@screenpilot/hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "screenpilot hub: Tauri 2 tray process that owns the Node sidecar and ships the bundled SKILL.md to %APPDATA%\\screenpilot\\skills\\.",
+  "scripts": {
+    "build:debug": "powershell -NoProfile -Command \"Set-Location hub/src-tauri; cargo build\"",
+    "build:release": "powershell -NoProfile -Command \"Set-Location hub/src-tauri; cargo build --release\"",
+    "icons:gen": "node scripts/gen-hub-icons.mjs"
+  },
+  "os": ["win32"],
+  "cpu": ["x64"]
+}

@@ -1,0 +1,11 @@
+[hub-config] no hub.json yet — first run
+[hub] backend entry point: backend/src/index.js
+[sidecar] spawning: D:\software\nvm\v20.19.6\node.exe backend/src/index.js
+[hub] sidecar pid=Some(39080)
+[sidecar-stdout] [hub-backend] listening on http://127.0.0.1:17860 (token=set)
+[tray] left-click → dashboard (Phase 4 wires this)
+[tray] left-click → dashboard (Phase 4 wires this)
+[tray] left-click → dashboard (Phase 4 wires this)
+[tray] left-click → dashboard (Phase 4 wires this)
+[tray] left-click → dashboard (Phase 4 wires this)
+[tray] left-click → dashboard (Phase 4 wires this)
